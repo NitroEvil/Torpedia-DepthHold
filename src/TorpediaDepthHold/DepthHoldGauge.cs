@@ -36,6 +36,8 @@ internal static class DepthHoldGauge
 
     private static readonly GameString _noPower = GameString.GetOrCreate("DepthHold.NoPower", "No power");
 
+    private static readonly GameString _docked = GameString.GetOrCreate("DepthHold.Docked", "Docked");
+
     private static readonly GameString _limit = GameString.GetOrCreate("DepthHold.Limit", "Max {0}");
 
     private static readonly GameString _override = GameString.GetOrCreate("DepthHold.Override", "Override");
@@ -65,6 +67,13 @@ internal static class DepthHoldGauge
     /// </summary>
     public static bool HasWheel => ImGui.GetFrameCount() - _wheelFrame <= 1;
 
+    /// <summary>
+    /// The word on the dial's face. An engaged unit does not work the tanks of a docked vessel, so it reads as docked
+    /// there and not as holding.
+    /// </summary>
+    public static GameString State(bool isTurning, bool isPowered, bool isEngaged, bool isDocked) =>
+        isTurning ? _setting : !isPowered ? _noPower : !isEngaged ? _standby : isDocked ? _docked : _holding;
+
     public static void Draw(DepthHoldUnit unit)
     {
         float scale = UiMetrics.UiScale;
@@ -79,17 +88,21 @@ internal static class DepthHoldGauge
         }
         _drawnFrame = frame;
 
+        // A docked unit does not work the tanks, so its dial and button take no input there.
+        ImGui.BeginDisabled(GameManager.IsDocked);
+
         // Before the dial, so that a click on the button does not also turn the dial under it.
         bool isOnButton = TakeOverride(unit, cell);
         bool isRimLit = TakeInput(unit, cell, isOnButton);
+        ImGui.EndDisabled();
 
-        bool isHolding = unit.Engaged && unit.IsOnAndPowered;
+        bool isHolding = unit.Engaged && unit.IsOnAndPowered && !GameManager.IsDocked;
         DialPaint gauge = DialPaint.Current;
         uint faded = ImGuiHelper.LerpColor(gauge.Face, gauge.Paint, 0.45f);
         DialPaint paint = _dial.Turning ? gauge with { Paint = HudTokens.SemAmber, Glow = HudTokens.SemAmber }
             : isHolding ? gauge
             : gauge with { Paint = faded, Glow = faded };
-        GameString state = _dial.Turning ? _setting : !unit.IsOnAndPowered ? _noPower : unit.Engaged ? _holding : _standby;
+        GameString state = State(_dial.Turning, unit.IsOnAndPowered, unit.Engaged, GameManager.IsDocked);
 
         _calm.Depth(_dial.Value, GameTime.UnscaledDeltaTime);
         ImDrawListPtr draw = ImGui.GetWindowDrawList();
@@ -194,7 +207,8 @@ internal static class DepthHoldGauge
     }
 
     /// <summary>
-    /// The button reads the limit in force, or lights up red while it is overridden.
+    /// The button reads the limit in force, or lights up red while it is overridden. It is dim while the vessel is
+    /// docked.
     /// </summary>
     private static void DrawOverride(ImDrawListPtr draw, in GaugeDial dial, float scale, DepthHoldUnit unit, bool isOnButton)
     {
@@ -202,8 +216,9 @@ internal static class DepthHoldGauge
         float2 from = dial.Centre + ((_buttonAt - (_buttonSize * 0.5f)) * scale);
         float2 to = from + (_buttonSize * scale);
         float round = 14f * scale;
-        uint fill = unit.RatingOverridden ? ImGuiHelper.LerpColor(gauge.Face, HudTokens.SemRed, 0.75f) : gauge.Face;
-        uint ink = unit.RatingOverridden ? 0xFFFFFFFF : gauge.Paint;
+        bool isDocked = GameManager.IsDocked;
+        uint fill = unit.RatingOverridden ? ImGuiHelper.LerpColor(gauge.Face, HudTokens.SemRed, isDocked ? 0.35f : 0.75f) : gauge.Face;
+        uint ink = isDocked ? ImGuiHelper.LerpColor(gauge.Face, gauge.Paint, 0.45f) : unit.RatingOverridden ? 0xFFFFFFFF : gauge.Paint;
         draw.AddRectFilled(from, to, fill | 0xFF000000u, round);
         draw.AddRect(from, to, isOnButton ? ink : gauge.CaseLight, round, ImDrawFlags.None, 6f * scale);
         string text = unit.RatingOverridden ? _override.DisplayString : string.Format(_limit.DisplayString, unit.MaxDepth);
