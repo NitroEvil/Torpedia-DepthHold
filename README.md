@@ -13,6 +13,8 @@ cycling the airlock no longer leaves it sinking or rising.
 - Any ballast, crash dive, emergency blow or dive order from the helm puts it on standby. Set the dial to
   resume.
 - Switched off or without power it leaves the tanks as they are.
+- It does not work the tanks while the vessel is docked at a port. The dial reads **Docked** there and cannot be set,
+  nor the override changed, and the unit takes up its set depth again on leaving.
 
 ## The dial
 
@@ -24,8 +26,8 @@ set depth.
 - **Click**, then scroll 1 m a notch, or 10 m with Shift, and click again to set.
 - **Right-click** to cancel. A dial left alone for 5 seconds cancels too.
 
-The dial is amber while turning, lit while holding, and dim on standby or without power. It stops at the depth the hull
-is rated for, set by its weakest piece.
+The dial is amber while turning, lit while holding, and dim on standby, while docked or without power. It stops at the
+depth the hull is rated for, set by its weakest piece.
 
 The button in the top of the dial shows that limit, such as **Max 60**. Click it for a red **Override**, which lets the
 dial go deeper. The hull can leak past its rating. Click it again to bring the limit back, and a deeper setting with it.
