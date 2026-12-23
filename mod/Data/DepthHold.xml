@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <Texture Id="DepthHold.Unit" Path="Textures/DepthHoldUnit.png" />
+
+    <DepthHoldUnit Id="DepthHold.Unit" Tier="2" Category="Device">
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <BasePowerUsage Value="5" />
+        <ActivePowerUsage Value="20" />
+        <DisplayName Value="Depth Hold Unit" />
+        <PrefabSummary>Works the powered ballast tanks to keep the vessel at a set depth, with or without a helmsman. Adds the Depth Hold dial to the Ballast Tanks gauges. Ballast and dive orders from the helm put it on standby until the dial is set again.</PrefabSummary>
+        <Sprite W="256" H="256" PixelsPerUnit="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
+            <TextureRef Id="DepthHold.Unit" />
+        </Sprite>
+        <PowerLights>
+            <Red X="-0.297" Y="0.332" />
+            <Green X="-0.156" Y="0.332" />
+        </PowerLights>
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0" />
+                <Size X="1" Y="1" />
+            </BoxCollider>
+        </Colliders>
+        <ResourceRequirement Quantity="3">
+            <ThingRef Id="Steel"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="Electronics"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="Wire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageIronCopper" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+        </InteractCells>
+    </DepthHoldUnit>
+</Defs>
