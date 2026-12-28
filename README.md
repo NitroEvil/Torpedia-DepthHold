@@ -19,12 +19,14 @@ cycling the airlock no longer leaves it sinking or rising.
 ## The dial
 
 The Ballast Tanks window gains a **Depth Hold** dial while a unit is fitted, and its depth gauge gains a marker at the
-set depth.
+set depth while the unit holds.
 
 - **Drag the rim** clockwise to go deeper or anticlockwise to go shallower, 100 m a turn. It sets when you let go, and
   needs no mouse wheel.
 - **Click**, then scroll 1 m a notch, or 10 m with Shift, and click again to set.
-- **Right-click** to cancel. A dial left alone for 5 seconds cancels too.
+- **Double-click** to hold the current depth. On standby the dial follows the vessel's depth, so it sets where you are.
+- **Right-click** to cancel. A dial left alone for 5 seconds cancels too. A right-click on a dial that holds puts the
+  unit on standby.
 
 The dial is amber while turning, lit while holding, and dim on standby, while docked or without power. It stops at the
 depth the hull is rated for, set by its weakest piece.

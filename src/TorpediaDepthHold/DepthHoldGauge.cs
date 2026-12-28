@@ -74,6 +74,13 @@ internal static class DepthHoldGauge
     public static GameString State(bool isTurning, bool isPowered, bool isEngaged, bool isDocked) =>
         isTurning ? _setting : !isPowered ? _noPower : !isEngaged ? _standby : isDocked ? _docked : _holding;
 
+    /// <summary>
+    /// The depth on a dial that is not being turned: the set depth while engaged, otherwise the vessel's own depth, so
+    /// that setting the dial as it stands holds the vessel where it is.
+    /// </summary>
+    public static int Resting(bool isEngaged, int? setDepth, float depth) =>
+        isEngaged && setDepth is { } set ? set : (int)MathF.Round(depth);
+
     public static void Draw(DepthHoldUnit unit)
     {
         float scale = UiMetrics.UiScale;
@@ -108,7 +115,7 @@ internal static class DepthHoldGauge
         ImDrawListPtr draw = ImGui.GetWindowDrawList();
         DrawDial(draw, cell, paint, _calm.DepthReading, state.DisplayString, unit, isOnButton, isRimLit);
         HelmDialsUi.Caption(draw, in cell, _caption.DisplayString);
-        if (_dial.Turning || unit.SetDepth is not null)
+        if (_dial.Turning || unit.Engaged)
         {
             HelmDialsUi.DialCellLayout depth = HelmDialsUi.Cell(window, 0, scale);
             uint ink = _dial.Turning ? HudTokens.SemAmber : isHolding ? HudTokens.BallastNeutral : ImGuiHelper.WithAlpha(HudTokens.BallastNeutral, 0.45f);
@@ -128,6 +135,14 @@ internal static class DepthHoldGauge
         float2 pointer = ImGui.GetMousePos() - cell.Centre;
         float distance = pointer.Length() * _canvas / cell.Diameter;
         bool isOnRim = isHovered && distance is >= _gripRadius and <= _middle;
+        bool isRightClicked = isHovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right);
+
+        // A right-click drops a depth being chosen. With none, it puts a holding unit on standby.
+        if (isRightClicked && !_dial.Turning && unit.Engaged)
+        {
+            unit.StandBy();
+            UiSounds.PlayWindowSound(open: false);
+        }
         ImGuiIOPtr io = ImGui.GetIO();
         DialInput input = new(
             Pressed: ImGui.IsItemActivated(),
@@ -136,8 +151,8 @@ internal static class DepthHoldGauge
             Angle: MathF.Atan2(pointer.Y, pointer.X),
             Wheel: isHovered ? io.MouseWheel : 0f,
             Coarse: io.KeyShift,
-            Cancel: isHovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right));
-        int current = unit.SetDepth ?? (int)MathF.Round(unit.Parent!.Depth);
+            Cancel: isRightClicked);
+        int current = Resting(unit.Engaged, unit.SetDepth, unit.Parent!.Depth);
         if (_dial.Update(in input, current, unit.MaxDepth, GameTime.UnscaledDeltaTime))
         {
             unit.Engage(_dial.Value);
