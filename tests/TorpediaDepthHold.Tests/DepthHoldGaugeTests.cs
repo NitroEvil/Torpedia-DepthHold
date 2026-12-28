@@ -19,4 +19,12 @@ public sealed class DepthHoldGaugeTests
 
         await Assert.That(state).IsEqualTo("Standby");
     }
+
+    [Test]
+    public async Task Dial_at_rest_reads_the_set_depth_while_engaged_and_the_vessels_depth_on_standby()
+    {
+        await Assert.That(DepthHoldGauge.Resting(isEngaged: true, setDepth: 20, depth: 9.6f)).IsEqualTo(20);
+        await Assert.That(DepthHoldGauge.Resting(isEngaged: false, setDepth: 20, depth: 9.6f)).IsEqualTo(10);
+        await Assert.That(DepthHoldGauge.Resting(isEngaged: false, setDepth: null, depth: 9.6f)).IsEqualTo(10);
+    }
 }
